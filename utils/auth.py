@@ -1,0 +1,1 @@
+# Authentication helpers (hash passwords, validate users)
