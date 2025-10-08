@@ -34,10 +34,17 @@ class Room(db.Model):
     created_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     is_private = db.Column(db.Boolean, default=False)
+    invite_code = db.Column(db.String(8), unique=True)  # 8-character invite code
     
     # Relationships
     messages = db.relationship('Message', backref='room', lazy=True, cascade='all, delete-orphan')
     memberships = db.relationship('RoomMembership', backref='room', lazy=True, cascade='all, delete-orphan')
+    
+    def generate_invite_code(self):
+        import string
+        import random
+        if self.is_private and not self.invite_code:
+            self.invite_code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=8))
     
     def __repr__(self):
         return f'<Room {self.name}>'

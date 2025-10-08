@@ -1,1 +1,87 @@
-<!-- Main chatroom UI -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat: {{ room.name }} - Chat App</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+</head>
+<body>
+    <h1>Chat Room: {{ room.name }}</h1>
+    <p>{{ room.description }}</p>
+    
+    <div>
+        <p>
+            <a href="{{ url_for('rooms') }}">← Back to Rooms</a>
+            {% if is_admin and room.is_private %}
+                | <a href="{{ url_for('invite_user', room_name=room.name) }}">Invite Users</a>
+            {% endif %}
+            | <a href="{{ url_for('logout') }}">Logout</a>
+        </p>
+        {% if room.is_private and room.invite_code %}
+            <p><strong>Invite Code:</strong> {{ room.invite_code }} <small>(Share with others to invite them)</small></p>
+        {% endif %}
+    </div>
+    
+    <!-- Chat Messages -->
+    <div id="messages" style="border: 1px solid #ccc; height: 300px; overflow-y: scroll; padding: 10px; margin: 10px 0;">
+        <h3>Chat History:</h3>
+        {% for message in messages %}
+            <div>
+                <strong>{{ message.author.username }}</strong>: {{ message.content }}
+                <small>({{ message.timestamp.strftime('%H:%M') }})</small>
+            </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Message Input -->
+    <div>
+        <input type="text" id="messageInput" placeholder="Type your message..." style="width: 70%;">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+    
+    <!-- Status Messages -->
+    <div id="status" style="color: gray; font-style: italic;"></div>
+    
+    <script>
+        const socket = io();
+        const room = "{{ room.name }}";
+        
+        // Join room
+        socket.emit('join', {room: room});
+        
+        // Listen for messages
+        socket.on('message', function(data) {
+            const messages = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.innerHTML = '<strong>' + data.username + '</strong>: ' + data.message + ' <small>(' + data.timestamp + ')</small>';
+            messages.appendChild(messageDiv);
+            messages.scrollTop = messages.scrollHeight;
+        });
+        
+        // Listen for status updates
+        socket.on('status', function(data) {
+            const status = document.getElementById('status');
+            status.textContent = data.msg;
+            setTimeout(() => status.textContent = '', 3000);
+        });
+        
+        // Send message function
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            if (message) {
+                socket.emit('message', {room: room, message: message});
+                input.value = '';
+            }
+        }
+        
+        // Send message on Enter key
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>

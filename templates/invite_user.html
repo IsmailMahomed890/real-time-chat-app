@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invite User to {{ room.name }} - Chat App</title>
+</head>
+<body>
+    <h1>Invite User to Room: {{ room.name }}</h1>
+    
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div>
+                {% for message in messages %}
+                    <p style="color: red;">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    
+    <p>As an admin, you can invite users to this private room:</p>
+    
+    <form method="POST">
+        <div>
+            <label for="username">Username to invite:</label>
+            <input type="text" id="username" name="username" placeholder="Enter username" required>
+        </div>
+        <br>
+        <input type="submit" value="Invite User">
+    </form>
+    
+    <div style="margin-top: 20px; padding: 10px; background-color: #f0f0f0;">
+        <h3>Room Invite Code:</h3>
+        <p><strong>{{ room.invite_code }}</strong></p>
+        <p><small>Share this code with users you want to invite</small></p>
+    </div>
+    
+    <p><a href="{{ url_for('chat', room_name=room.name) }}">← Back to Chat</a></p>
+</body>
+</html>

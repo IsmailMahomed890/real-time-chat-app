@@ -1,1 +1,51 @@
-<!-- Optional: room selection page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Rooms - Chat App</title>
+</head>
+<body>
+    <h1>Chat Rooms</h1>
+    
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div>
+                {% for message in messages %}
+                    <p style="color: green;">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    
+    <div>
+        <h2>Welcome, {{ current_user.username }}!</h2>
+        <p>
+            <a href="{{ url_for('create_room') }}">Create New Room</a> | 
+            <a href="{{ url_for('join_room_page') }}">Join Private Room</a> | 
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </p>
+    </div>
+    
+    <div>
+        <h3>Available Rooms:</h3>
+        {% if rooms %}
+            <ul>
+                {% for room in rooms %}
+                    <li>
+                        <strong>{{ room.name }}</strong> - {{ room.description }}
+                        {% if room.is_private %}
+                            (Private)
+                        {% else %}
+                            (Public)
+                        {% endif %}
+                        | <a href="{{ url_for('chat', room_name=room.name) }}">Join Chat</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No rooms available. <a href="{{ url_for('create_room') }}">Create the first room!</a></p>
+        {% endif %}
+    </div>
+</body>
+</html>

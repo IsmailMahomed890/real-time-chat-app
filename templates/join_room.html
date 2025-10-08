@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join Private Room - Chat App</title>
+</head>
+<body>
+    <h1>Join Private Room</h1>
+    
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div>
+                {% for message in messages %}
+                    <p style="color: red;">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    
+    <p>Enter the invite code to join a private room:</p>
+    
+    <form method="POST">
+        <div>
+            <label for="invite_code">Invite Code:</label>
+            <input type="text" id="invite_code" name="invite_code" placeholder="e.g. ABC12345" required maxlength="8" style="text-transform: uppercase;">
+        </div>
+        <br>
+        <input type="submit" value="Join Room">
+    </form>
+    
+    <p><a href="{{ url_for('rooms') }}">← Back to Rooms</a></p>
+    
+    <div style="margin-top: 20px; padding: 10px; background-color: #f0f0f0;">
+        <h3>How to get invite codes:</h3>
+        <ul>
+            <li>Ask the room creator or admin for the invite code</li>
+            <li>Invite codes are 8 characters long (letters and numbers)</li>
+            <li>Private room members can share invite codes</li>
+        </ul>
+    </div>
+</body>
+</html>
